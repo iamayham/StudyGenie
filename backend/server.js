@@ -1,4 +1,5 @@
 const express = require("express");
+const fs = require("fs");
 const path = require("path");
 const cors = require("cors");
 const dotenv = require("dotenv");
@@ -50,16 +51,27 @@ app.post("/api/chat", async (req, res, next) => {
   }
 });
 
-app.use(errorHandler);
-
 // ================= FRONTEND =================
-// Serve static files from frontend build
-app.use(express.static(path.join(__dirname, "../frontend/dist")));
+const frontendDistPath = path.join(__dirname, "../frontend/dist");
+const frontendIndexPath = path.join(frontendDistPath, "index.html");
+const hasFrontendBuild = fs.existsSync(frontendIndexPath);
 
-// Fallback for React/Vite (SPA)
-app.get("*", (req, res) => {
-  res.sendFile(path.join(__dirname, "../frontend/dist/index.html"));
-});
+if (hasFrontendBuild) {
+  // Serve static files from frontend build
+  app.use(express.static(frontendDistPath));
+
+  // Fallback for React/Vite (SPA)
+  app.get("*", (req, res) => {
+    res.sendFile(frontendIndexPath);
+  });
+} else {
+  // Keep API-only deploys healthy when frontend build isn't bundled.
+  app.get("/", (req, res) => {
+    res.status(200).json({ message: "StudyGenie API is running" });
+  });
+}
+
+app.use(errorHandler);
 
 // ================= SERVER =================
 const PORT = process.env.PORT || 8080;
