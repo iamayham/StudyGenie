@@ -1,6 +1,32 @@
 import { useEffect, useState } from "react";
+import { useAppLanguage } from "../i18n/language";
 
 export default function QuizView({ questions, loading }) {
+  const { isArabic, dir } = useAppLanguage();
+  const t = isArabic
+    ? {
+        empty: "ابدأ بكتابة سؤالك ✨",
+        title: "تحدي الاختبار",
+        question: "السؤال",
+        score: "النتيجة",
+        correct: "إجابة صحيحة!",
+        incorrect: "إجابة غير صحيحة — الإجابة الصحيحة هي:",
+        next: "السؤال التالي",
+        complete: "اكتمل الاختبار. النتيجة النهائية:",
+        restart: "إعادة الاختبار",
+      }
+    : {
+        empty: "Start by asking something ✨",
+        title: "Quiz Challenge",
+        question: "Question",
+        score: "Score",
+        correct: "Correct!",
+        incorrect: "Incorrect — correct answer is:",
+        next: "Next Question",
+        complete: "Quiz complete. Final score:",
+        restart: "Restart Quiz",
+      };
+
   const [selectedAnswers, setSelectedAnswers] = useState({});
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [score, setScore] = useState(0);
@@ -30,11 +56,11 @@ export default function QuizView({ questions, loading }) {
 
   if (!questions.length) {
     return (
-      <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-500">
+      <div dir={dir} className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-500">
         <div className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-violet-100 text-violet-600">
           ✨
         </div>
-        Start by asking something ✨
+        {t.empty}
       </div>
     );
   }
@@ -75,16 +101,16 @@ export default function QuizView({ questions, loading }) {
   };
 
   return (
-    <div className="space-y-4">
+    <div dir={dir} className="space-y-4">
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-md">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-slate-900">Quiz Challenge</h2>
+          <h2 className="text-lg font-semibold text-slate-900">{t.title}</h2>
           <div className="flex items-center gap-2">
             <span className="rounded-full bg-violet-100 px-3 py-1 text-xs font-semibold text-violet-700">
-              Question {currentQuestionIndex + 1} / {questions.length}
+              {t.question} {currentQuestionIndex + 1} / {questions.length}
             </span>
             <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700">
-              Score: {score}
+              {t.score}: {score}
             </span>
           </div>
         </div>
@@ -135,8 +161,8 @@ export default function QuizView({ questions, loading }) {
               }`}
             >
               {selectedIndex === normalizedCorrectIndex
-                ? "Correct!"
-                : `Incorrect — correct answer is: ${normalizedOptions[normalizedCorrectIndex]}`}
+                ? t.correct
+                : `${t.incorrect} ${normalizedOptions[normalizedCorrectIndex]}`}
             </p>
           </div>
         )}
@@ -149,12 +175,12 @@ export default function QuizView({ questions, loading }) {
               disabled={!hasSelected}
               className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Next Question
+              {t.next}
             </button>
           ) : (
             <div className="flex items-center gap-3">
               <p className="text-sm font-medium text-slate-700">
-                Quiz complete. Final score:{" "}
+                {t.complete}{" "}
                 <span className="text-violet-700">
                   {score}/{questions.length}
                 </span>
@@ -164,7 +190,7 @@ export default function QuizView({ questions, loading }) {
                 onClick={handleRestart}
                 className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 transition hover:bg-slate-100"
               >
-                Restart Quiz
+                {t.restart}
               </button>
             </div>
           )}

@@ -24,7 +24,7 @@ It includes authentication, OTP password reset, AI learning modes, persistent ch
 - Database: MongoDB, Mongoose
 - AI: OpenAI API (server-side)
 - Auth/Security: JWT, Helmet, Rate Limiting, CORS
-- Email: Resend and/or SMTP (based on backend email service configuration)
+- Email: Brevo Transactional Email API
 
 ## Project Structure
 
@@ -72,13 +72,12 @@ JWT_EXPIRES_IN=7d
 OPENAI_API_KEY=replace_with_openai_key
 OPENAI_MODEL=gpt-4o-mini
 CLIENT_URL=http://localhost:5173
-RESEND_API_KEY=replace_with_resend_api_key
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=465
-SMTP_USER=your_email@example.com
-SMTP_PASS=your_app_password
-SMTP_FROM=StudyGenie <your_email@example.com>
+BREVO_API_KEY=replace_with_brevo_api_key
+BREVO_SENDER_EMAIL=your_verified_sender@example.com
+BREVO_SENDER_NAME=StudyGenie
 ```
+
+OTP email uses Brevo only: `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, `BREVO_SENDER_NAME`.
 
 ### Frontend (`frontend/.env`)
 
@@ -148,7 +147,7 @@ Recommended Railway variables:
 - `OPENAI_MODEL` (optional)
 - `PORT` (Railway usually injects this automatically)
 - `CLIENT_URL` (your production domain)
-- `RESEND_API_KEY` and/or SMTP variables
+- `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, `BREVO_SENDER_NAME`
 
 ## Security Notes
 

@@ -1,7 +1,9 @@
 import { useState } from "react";
+import { useAppLanguage } from "../i18n/language";
 
 export default function AuthForm({ type, onSubmit, loading }) {
   const isRegister = type === "register";
+  const { isArabic } = useAppLanguage();
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -16,6 +18,23 @@ export default function AuthForm({ type, onSubmit, loading }) {
     e.preventDefault();
     onSubmit(form);
   };
+  const t = isArabic
+    ? {
+        fullName: "الاسم الكامل",
+        email: "البريد الإلكتروني",
+        password: "كلمة المرور",
+        wait: "يرجى الانتظار...",
+        create: "إنشاء حساب",
+        login: "تسجيل الدخول",
+      }
+    : {
+        fullName: "Full name",
+        email: "Email",
+        password: "Password",
+        wait: "Please wait...",
+        create: "Create account",
+        login: "Log in",
+      };
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
@@ -24,7 +43,7 @@ export default function AuthForm({ type, onSubmit, loading }) {
           className="w-full rounded-lg border border-slate-300 p-3"
           type="text"
           name="name"
-          placeholder="Full name"
+          placeholder={t.fullName}
           value={form.name}
           onChange={handleChange}
           required
@@ -34,7 +53,7 @@ export default function AuthForm({ type, onSubmit, loading }) {
         className="w-full rounded-lg border border-slate-300 p-3"
         type="email"
         name="email"
-        placeholder="Email"
+        placeholder={t.email}
         value={form.email}
         onChange={handleChange}
         required
@@ -43,7 +62,7 @@ export default function AuthForm({ type, onSubmit, loading }) {
         className="w-full rounded-lg border border-slate-300 p-3"
         type="password"
         name="password"
-        placeholder="Password"
+        placeholder={t.password}
         value={form.password}
         onChange={handleChange}
         required
@@ -54,7 +73,7 @@ export default function AuthForm({ type, onSubmit, loading }) {
         type="submit"
         disabled={loading}
       >
-        {loading ? "Please wait..." : isRegister ? "Create account" : "Log in"}
+        {loading ? t.wait : isRegister ? t.create : t.login}
       </button>
     </form>
   );

@@ -1,4 +1,17 @@
+import { useAppLanguage } from "../i18n/language";
+
 export default function ChatView({ messages, loading, renderBubble }) {
+  const { isArabic } = useAppLanguage();
+  const t = isArabic
+    ? {
+        empty: "ابدأ بكتابة سؤالك ✨",
+        typing: "StudyGenie يكتب الآن...",
+      }
+    : {
+        empty: "Start by asking something ✨",
+        typing: "StudyGenie is typing...",
+      };
+
   if (!messages.length) {
     return (
       <div className="flex h-full min-h-80 items-center justify-center">
@@ -6,7 +19,7 @@ export default function ChatView({ messages, loading, renderBubble }) {
           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-violet-100 text-violet-600">
             ✨
           </div>
-          <p className="text-sm text-slate-500">Start by asking something ✨</p>
+          <p className="text-sm text-slate-500">{t.empty}</p>
         </div>
       </div>
     );
@@ -25,7 +38,7 @@ export default function ChatView({ messages, loading, renderBubble }) {
               <span className="h-2.5 w-2.5 animate-bounce rounded-full bg-violet-500 [animation-delay:-0.2s]" />
               <span className="h-2.5 w-2.5 animate-bounce rounded-full bg-violet-500 [animation-delay:-0.1s]" />
               <span className="h-2.5 w-2.5 animate-bounce rounded-full bg-violet-500" />
-              StudyGenie is typing...
+              {t.typing}
             </div>
           </div>
         </div>

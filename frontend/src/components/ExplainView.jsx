@@ -1,3 +1,5 @@
+import { useAppLanguage } from "../i18n/language";
+
 const cleanMarkdownText = (text) =>
   text
     .replace(/```[\s\S]*?```/g, "")
@@ -9,6 +11,11 @@ const cleanMarkdownText = (text) =>
     .trim();
 
 export default function ExplainView({ explanation, loading }) {
+  const { isArabic } = useAppLanguage();
+  const t = isArabic
+    ? { empty: "ابدأ بكتابة سؤالك ✨", title: "الشرح" }
+    : { empty: "Start by asking something ✨", title: "Explanation" };
+
   if (loading) {
     return (
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-md">
@@ -29,14 +36,14 @@ export default function ExplainView({ explanation, loading }) {
         <div className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-violet-100 text-violet-600">
           ✨
         </div>
-        Start by asking something ✨
+        {t.empty}
       </div>
     );
   }
 
   return (
     <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-md">
-      <h2 className="mb-4 text-lg font-semibold text-slate-900">Explanation</h2>
+      <h2 className="mb-4 text-lg font-semibold text-slate-900">{t.title}</h2>
       <div className="space-y-5 text-[15px] leading-8 text-slate-700">
         {explanation
           .split("\n")

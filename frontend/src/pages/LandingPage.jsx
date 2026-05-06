@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useAppLanguage } from "../i18n/language";
 
 const SummaryIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-[18px] w-[18px]">
@@ -22,11 +23,70 @@ const ChatIcon = () => (
   </svg>
 );
 
+const COPY = {
+  en: {
+    login: "Login",
+    getStarted: "Get Started",
+    heroTitle: "Learn Faster With AI-Powered Study Workflows",
+    heroBody:
+      "Summarize notes, generate quizzes, get simple explanations, and chat with your material in one focused workspace.",
+    ctaPrimary: "Start Studying for Free",
+    ctaSecondary: "I already have an account",
+    features: [
+      {
+        title: "Summary",
+        desc: "Turn dense notes into concise key points instantly.",
+      },
+      {
+        title: "Quiz",
+        desc: "Practice with interactive quizzes and track your progress in real time.",
+      },
+      {
+        title: "Explain",
+        desc: "Break down hard topics into simple, easy-to-understand explanations.",
+      },
+      {
+        title: "Chat",
+        desc: "Ask follow-up questions and learn in a natural conversation.",
+      },
+    ],
+  },
+  ar: {
+    login: "تسجيل الدخول",
+    getStarted: "ابدأ الآن",
+    heroTitle: "تعلّم أسرع مع مسارات دراسة مدعومة بالذكاء الاصطناعي",
+    heroBody:
+      "لخّص الملاحظات، أنشئ اختبارات، احصل على شروحات مبسطة، وتحدّث مع محتواك في مساحة واحدة منظّمة.",
+    ctaPrimary: "ابدأ الدراسة مجانًا",
+    ctaSecondary: "لدي حساب بالفعل",
+    features: [
+      {
+        title: "ملخص",
+        desc: "حوّل الملاحظات الطويلة إلى نقاط أساسية مختصرة بسرعة.",
+      },
+      {
+        title: "اختبار",
+        desc: "تدرّب باختبارات تفاعلية وتابع تقدمك بشكل فوري.",
+      },
+      {
+        title: "شرح",
+        desc: "بسّط المواضيع الصعبة إلى شروحات سهلة وواضحة.",
+      },
+      {
+        title: "دردشة",
+        desc: "اطرح أسئلة متابعة وتعلّم عبر محادثة طبيعية.",
+      },
+    ],
+  },
+};
+
 export default function LandingPage() {
   const navigate = useNavigate();
   const token = localStorage.getItem("token");
   const storedUser = localStorage.getItem("user");
   const [isVisible, setIsVisible] = useState(false);
+  const { isArabic, dir, setLanguage } = useAppLanguage();
+  const t = isArabic ? COPY.ar : COPY.en;
 
   useEffect(() => {
     if (token || storedUser) {
@@ -42,7 +102,7 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-gradient-to-b from-violet-50 via-white to-slate-50">
+    <div dir={dir} className="min-h-screen overflow-x-hidden bg-gradient-to-b from-violet-50 via-white to-slate-50">
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-4 md:px-8 md:py-5">
         <div className="flex items-center gap-2.5 md:gap-3">
           <img
@@ -53,12 +113,36 @@ export default function LandingPage() {
           <span className="text-xl font-bold text-slate-900 md:text-2xl">StudyGenie</span>
         </div>
         <div className="flex items-center gap-2">
+          <div className="inline-flex items-center rounded-lg border border-slate-200 bg-white p-1 shadow-sm">
+            <button
+              type="button"
+              onClick={() => setLanguage("en")}
+              className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-colors md:px-3 ${
+                !isArabic
+                  ? "bg-violet-600 text-white"
+                  : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+              }`}
+            >
+              EN
+            </button>
+            <button
+              type="button"
+              onClick={() => setLanguage("ar")}
+              className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-colors md:px-3 ${
+                isArabic
+                  ? "bg-violet-600 text-white"
+                  : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+              }`}
+            >
+              عربي
+            </button>
+          </div>
           <Link
             to="/login"
             aria-label="Go to login page"
             className="rounded-lg border border-violet-200 px-3 py-2 text-sm font-medium text-violet-700 transition-all hover:scale-[1.02] hover:bg-violet-50 hover:shadow-sm active:scale-95 md:px-4"
           >
-            Login
+            {t.login}
           </Link>
           <button
             type="button"
@@ -67,7 +151,7 @@ export default function LandingPage() {
             onClick={handleStartFree}
             className="rounded-lg bg-violet-600 px-3 py-2 text-sm font-medium text-white transition-all hover:scale-[1.02] hover:bg-violet-700 hover:shadow-sm active:scale-95 md:px-4"
           >
-            Get Started
+            {t.getStarted}
           </button>
         </div>
       </header>
@@ -79,11 +163,10 @@ export default function LandingPage() {
           }`}
         >
           <h1 className="mx-auto max-w-4xl text-2xl font-bold tracking-tight text-slate-900 sm:text-5xl md:text-6xl">
-            Learn Faster With AI-Powered Study Workflows
+            {t.heroTitle}
           </h1>
           <p className="mx-auto mt-3 max-w-2xl text-base leading-relaxed text-slate-600 md:mt-4 md:text-lg">
-            Summarize notes, generate quizzes, get simple explanations, and chat with your
-            material in one focused workspace.
+            {t.heroBody}
           </p>
           <div className="mt-7 flex flex-col items-stretch justify-center gap-3 sm:mt-8 sm:flex-row sm:items-center">
             <button
@@ -93,7 +176,7 @@ export default function LandingPage() {
               onClick={handleStartFree}
               className="w-full rounded-xl bg-violet-600 px-6 py-3 text-center font-semibold text-white shadow-sm transition-all hover:scale-[1.02] hover:bg-violet-700 hover:shadow-md active:scale-95 focus:outline-none focus:ring-2 focus:ring-violet-300 sm:w-auto sm:min-w-[220px]"
             >
-              🚀 Start Studying for Free
+              {isArabic ? "ابدأ الدراسة مجانًا 🚀" : "🚀 Start Studying for Free"}
             </button>
             <Link
               to="/login"
@@ -101,7 +184,7 @@ export default function LandingPage() {
               aria-label="Go to login page"
               className="w-full rounded-xl border border-slate-300 px-6 py-3 text-center font-semibold text-slate-700 transition-all hover:scale-[1.02] hover:bg-slate-50 hover:shadow-sm active:scale-95 focus:outline-none focus:ring-2 focus:ring-violet-300 sm:w-auto sm:min-w-[250px]"
             >
-              I already have an account
+              {t.ctaSecondary}
             </Link>
           </div>
         </section>
@@ -113,23 +196,23 @@ export default function LandingPage() {
         >
           {[
             {
-              title: "Summary",
-              desc: "Turn dense notes into concise key points instantly.",
+              title: t.features[0].title,
+              desc: t.features[0].desc,
               Icon: SummaryIcon,
             },
             {
-              title: "Quiz",
-              desc: "Practice with interactive quizzes and track your progress in real time.",
+              title: t.features[1].title,
+              desc: t.features[1].desc,
               iconSrc: "/branding/brain.png",
             },
             {
-              title: "Explain",
-              desc: "Break down hard topics into simple, easy-to-understand explanations.",
+              title: t.features[2].title,
+              desc: t.features[2].desc,
               iconSrc: "/branding/presentation.png",
             },
             {
-              title: "Chat",
-              desc: "Ask follow-up questions and learn in a natural conversation.",
+              title: t.features[3].title,
+              desc: t.features[3].desc,
               Icon: ChatIcon,
             },
           ].map((feature, index) => (

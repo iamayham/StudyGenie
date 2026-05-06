@@ -1,10 +1,8 @@
-const nodemailer = require("nodemailer");
-const { Resend } = require("resend");
+const https = require("https");
 
-let cachedTransporter;
-let cachedResendClient;
 const EMAIL_SEND_TIMEOUT_MS = 12000;
 const OTP_SUBJECT = "StudyGenie Password Reset OTP";
+const BREVO_API_URL = "https://api.brevo.com/v3/smtp/email";
 
 const buildOtpMessage = (otp) => ({
   subject: OTP_SUBJECT,
@@ -19,83 +17,103 @@ const buildOtpMessage = (otp) => ({
   `,
 });
 
-const getTransporter = async () => {
-  if (cachedTransporter) return cachedTransporter;
-
-  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } = process.env;
-  if (!SMTP_HOST || !SMTP_PORT || !SMTP_USER || !SMTP_PASS) {
-    throw new Error(
-      "SMTP is not configured. Set SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS in backend/.env."
-    );
+const parseSender = (fallbackFrom = "") => {
+  const brevoSenderEmail = process.env.BREVO_SENDER_EMAIL?.trim();
+  const brevoSenderName = process.env.BREVO_SENDER_NAME?.trim();
+  if (brevoSenderEmail) {
+    return {
+      email: brevoSenderEmail,
+      name: brevoSenderName || "StudyGenie",
+    };
   }
 
-  cachedTransporter = nodemailer.createTransport({
-    host: SMTP_HOST,
-    port: Number(SMTP_PORT),
-    secure: Number(SMTP_PORT) === 465,
-    connectionTimeout: EMAIL_SEND_TIMEOUT_MS,
-    greetingTimeout: EMAIL_SEND_TIMEOUT_MS,
-    socketTimeout: EMAIL_SEND_TIMEOUT_MS,
-    auth: {
-      user: SMTP_USER,
-      pass: SMTP_PASS,
-    },
-  });
+  const match = fallbackFrom.match(/^\s*([^<]+?)\s*<([^>]+)>\s*$/);
+  if (match) {
+    return {
+      name: match[1].trim(),
+      email: match[2].trim(),
+    };
+  }
 
-  return cachedTransporter;
+  if (fallbackFrom.includes("@")) {
+    return {
+      email: fallbackFrom.trim(),
+      name: "StudyGenie",
+    };
+  }
+
+  return null;
 };
 
-const getResendClient = () => {
-  const { RESEND_API_KEY } = process.env;
-  if (!RESEND_API_KEY) return null;
+const sendViaBrevoApi = ({ to, message, from }) => {
+  const apiKey = process.env.BREVO_API_KEY;
+  if (!apiKey) return Promise.resolve(false);
 
-  if (!cachedResendClient) {
-    cachedResendClient = new Resend(RESEND_API_KEY);
+  const sender = parseSender(from);
+  if (!sender?.email) {
+    throw new Error("Brevo sender is not configured. Set BREVO_SENDER_EMAIL.");
   }
 
-  return cachedResendClient;
+  const payload = JSON.stringify({
+    sender,
+    to: [{ email: to }],
+    subject: message.subject,
+    textContent: message.text,
+    htmlContent: message.html,
+  });
+
+  return new Promise((resolve, reject) => {
+    const request = https.request(
+      BREVO_API_URL,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Content-Length": Buffer.byteLength(payload),
+          "api-key": apiKey,
+        },
+      },
+      (response) => {
+        let body = "";
+        response.setEncoding("utf8");
+        response.on("data", (chunk) => {
+          body += chunk;
+        });
+        response.on("end", () => {
+          const ok = response.statusCode >= 200 && response.statusCode < 300;
+          if (ok) {
+            resolve(true);
+            return;
+          }
+          reject(
+            new Error(
+              `Brevo API error (${response.statusCode || "unknown"}): ${body || "request failed"}`
+            )
+          );
+        });
+      }
+    );
+
+    request.setTimeout(EMAIL_SEND_TIMEOUT_MS, () => {
+      request.destroy(new Error("Brevo API send timeout"));
+    });
+    request.on("error", reject);
+    request.write(payload);
+    request.end();
+  });
 };
 
 const sendOtpEmail = async ({ to, otp }) => {
-  const from = process.env.SMTP_FROM || process.env.SMTP_USER;
+  const from = process.env.BREVO_SENDER_EMAIL || "";
   if (!from) {
-    throw new Error("Email sender is not configured. Set SMTP_FROM or SMTP_USER.");
+    throw new Error("Email sender is not configured. Set BREVO_SENDER_EMAIL.");
   }
 
-  const resendClient = getResendClient();
   const message = buildOtpMessage(otp);
-
-  if (resendClient) {
-    const resendPromise = resendClient.emails.send({
-      from,
-      to,
-      subject: message.subject,
-      text: message.text,
-      html: message.html,
-    });
-
-    const timeoutPromise = new Promise((_, reject) => {
-      setTimeout(() => reject(new Error("Resend send timeout")), EMAIL_SEND_TIMEOUT_MS);
-    });
-
-    await Promise.race([resendPromise, timeoutPromise]);
-    return;
+  if (!process.env.BREVO_API_KEY) {
+    throw new Error("Brevo is not configured. Set BREVO_API_KEY in backend/.env.");
   }
-
-  const transporter = await getTransporter();
-  const mailPromise = transporter.sendMail({
-    from,
-    to,
-    subject: message.subject,
-    text: message.text,
-    html: message.html,
-  });
-
-  const timeoutPromise = new Promise((_, reject) => {
-    setTimeout(() => reject(new Error("SMTP send timeout")), EMAIL_SEND_TIMEOUT_MS);
-  });
-
-  await Promise.race([mailPromise, timeoutPromise]);
+  await sendViaBrevoApi({ to, message, from });
 };
 
 module.exports = {

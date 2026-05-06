@@ -5,13 +5,7 @@ import ChatView from "../components/ChatView";
 import ExplainView from "../components/ExplainView";
 import QuizView from "../components/QuizView";
 import SummaryView from "../components/SummaryView";
-
-const MODES = [
-  { key: "summary", label: "Summary" },
-  { key: "quiz", label: "Quiz" },
-  { key: "explain", label: "Explain" },
-  { key: "chat", label: "Chat" },
-];
+import { useAppLanguage } from "../i18n/language";
 
 const getUserStorageScope = () => {
   const storedUser = localStorage.getItem("user");
@@ -161,6 +155,7 @@ function Sidebar({
   setSidebarOpen,
   onRenameChat,
   loading,
+  t,
 }) {
   const [profileOpen, setProfileOpen] = useState(false);
   const profileRef = useRef(null);
@@ -219,7 +214,7 @@ function Sidebar({
         onClick={onCreateChat}
         className="mb-4 rounded-xl bg-violet-600 px-4 py-3 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:bg-violet-700 hover:shadow-lg"
       >
-        + New Chat
+        {t.newChat}
       </button>
 
       <div className="flex-1 space-y-2 overflow-y-auto pr-1">
@@ -249,9 +244,9 @@ function Sidebar({
               disabled={loading}
               className="rounded-lg px-2 py-1 text-xs font-semibold text-slate-500 transition hover:bg-white hover:text-rose-600"
               aria-label={`Delete ${chat.title}`}
-              title="Delete chat"
+              title={t.deleteChat}
             >
-              Delete
+              {t.delete}
             </button>
             <button
               type="button"
@@ -259,9 +254,9 @@ function Sidebar({
               disabled={loading}
               className="rounded-lg px-2 py-1 text-xs font-semibold text-slate-500 transition hover:bg-white hover:text-violet-700"
               aria-label={`Rename ${chat.title}`}
-              title="Rename chat"
+              title={t.renameChat}
             >
-              Rename
+              {t.rename}
             </button>
           </div>
         ))}
@@ -302,7 +297,7 @@ function Sidebar({
                 >
                   <path strokeLinecap="round" strokeLinejoin="round" d="M20 21a8 8 0 10-16 0M12 11a4 4 0 100-8 4 4 0 000 8z" />
                 </svg>
-                <span>{profileName || "User"}</span>
+                <span>{profileName || t.user}</span>
               </p>
               <p className="flex items-center gap-1.5 truncate text-xs text-slate-600">
                 <svg
@@ -315,7 +310,7 @@ function Sidebar({
                   <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16a1 1 0 011 1v10a1 1 0 01-1 1H4a1 1 0 01-1-1V7a1 1 0 011-1z" />
                   <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l9 6 9-6" />
                 </svg>
-                <span className="truncate">{profileEmail || "No email"}</span>
+                <span className="truncate">{profileEmail || t.noEmail}</span>
               </p>
             </div>
             <div className="my-2 h-px bg-slate-200" />
@@ -324,7 +319,7 @@ function Sidebar({
               onClick={handleLogoutClick}
               className="w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-violet-700 transition hover:bg-violet-50"
             >
-              Logout
+              {t.logout}
             </button>
           </div>
         </div>
@@ -333,7 +328,7 @@ function Sidebar({
   );
 }
 
-function ChatBubble({ message }) {
+function ChatBubble({ message, t }) {
   const isUser = message.role === "user";
   const [copied, setCopied] = useState(false);
 
@@ -367,7 +362,7 @@ function ChatBubble({ message }) {
               onClick={handleCopy}
               className="mt-2 block rounded-md bg-white px-2 py-1 text-xs font-medium text-violet-700 transition-all hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-violet-300"
             >
-              {copied ? "Copied!" : "Copy"}
+              {copied ? t.copied : t.copy}
             </button>
           )}
         </div>
@@ -376,12 +371,19 @@ function ChatBubble({ message }) {
   );
 }
 
-function ModeSelector({ mode, onChange, loading }) {
+function ModeSelector({ mode, onChange, loading, t }) {
+  const localizedModes = [
+    { key: "summary", label: t.summaryMode },
+    { key: "quiz", label: t.quizMode },
+    { key: "explain", label: t.explainMode },
+    { key: "chat", label: t.chatMode },
+  ];
+
   return (
     <div className="mb-2 flex items-center gap-2">
-      <span className="text-xs font-medium uppercase tracking-wide text-slate-500">Mode</span>
+      <span className="text-xs font-medium uppercase tracking-wide text-slate-500">{t.mode}</span>
       <div className="inline-flex flex-wrap rounded-full border border-violet-200 bg-white p-1">
-        {MODES.map((item) => (
+        {localizedModes.map((item) => (
           <button
             key={item.key}
             type="button"
@@ -401,11 +403,11 @@ function ModeSelector({ mode, onChange, loading }) {
   );
 }
 
-function ChatComposer({ mode, input, onInputChange, onSend, loading }) {
+function ChatComposer({ mode, input, onInputChange, onSend, loading, t, isArabic }) {
   return (
     <div className="border-t border-violet-100 bg-white p-4 md:px-8">
       <div className="mx-auto max-w-4xl">
-        <ModeSelector mode={mode} onChange={onInputChange.mode} loading={loading} />
+        <ModeSelector mode={mode} onChange={onInputChange.mode} loading={loading} t={t} />
         <div className="relative">
           <textarea
             value={input}
@@ -420,14 +422,16 @@ function ChatComposer({ mode, input, onInputChange, onSend, loading }) {
             disabled={loading}
             placeholder={
               mode === "summary"
-                ? "Paste content to summarize..."
+                ? t.summaryPlaceholder
                 : mode === "quiz"
-                  ? "Paste content to generate a quiz..."
+                  ? t.quizPlaceholder
                   : mode === "explain"
-                    ? "Paste a topic you want explained..."
-                    : "Ask StudyGenie anything..."
+                    ? t.explainPlaceholder
+                    : t.chatPlaceholder
             }
-            className="w-full resize-none rounded-2xl border border-slate-300 bg-slate-50 py-3 pl-4 pr-20 text-sm text-slate-800 transition focus:border-violet-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-violet-100 disabled:cursor-not-allowed disabled:opacity-60"
+            className={`w-full resize-none rounded-2xl border border-slate-300 bg-slate-50 py-3 ${
+              isArabic ? "pr-4 pl-20 text-right" : "pl-4 pr-20 text-left"
+            } text-sm text-slate-800 transition focus:border-violet-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-violet-100 disabled:cursor-not-allowed disabled:opacity-60`}
           />
           <button
             type="button"
@@ -435,7 +439,7 @@ function ChatComposer({ mode, input, onInputChange, onSend, loading }) {
             disabled={loading}
             className="absolute right-2 top-1/2 -translate-y-1/2 rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold text-white transition-all hover:scale-105 hover:bg-violet-700 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-violet-300 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            Send
+            {t.send}
           </button>
         </div>
       </div>
@@ -444,6 +448,7 @@ function ChatComposer({ mode, input, onInputChange, onSend, loading }) {
 }
 
 export default function DashboardPage() {
+  const { isArabic, dir } = useAppLanguage();
   const navigate = useNavigate();
   const userName = (() => {
     try {
@@ -476,6 +481,65 @@ export default function DashboardPage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isStorageReady, setIsStorageReady] = useState(false);
   const messagesEndRef = useRef(null);
+  const t = isArabic
+    ? {
+        newChat: "+ محادثة جديدة",
+        delete: "حذف",
+        deleteChat: "حذف المحادثة",
+        rename: "إعادة تسمية",
+        renameChat: "إعادة تسمية المحادثة",
+        user: "مستخدم",
+        noEmail: "لا يوجد بريد إلكتروني",
+        logout: "تسجيل الخروج",
+        copied: "تم النسخ!",
+        copy: "نسخ",
+        mode: "الوضع",
+        summaryMode: "ملخص",
+        quizMode: "اختبار",
+        explainMode: "شرح",
+        chatMode: "دردشة",
+        summaryPlaceholder: "ألصق محتوى لتلخيصه...",
+        quizPlaceholder: "ألصق محتوى لإنشاء اختبار...",
+        explainPlaceholder: "ألصق موضوعًا تريد شرحه...",
+        chatPlaceholder: "اسأل StudyGenie أي شيء...",
+        send: "إرسال",
+        renamePrompt: "إعادة تسمية المحادثة",
+        emptyInput: "يرجى كتابة رسالة أولًا.",
+        genericError: "حدث خطأ ما. حاول مرة أخرى.",
+        openSidebar: "فتح الشريط الجانبي",
+        closeSidebar: "إغلاق الشريط الجانبي",
+        thinking: "StudyGenie يفكر الآن...",
+        clearConversation: "مسح المحادثة",
+      }
+    : {
+        newChat: "+ New Chat",
+        delete: "Delete",
+        deleteChat: "Delete chat",
+        rename: "Rename",
+        renameChat: "Rename chat",
+        user: "User",
+        noEmail: "No email",
+        logout: "Logout",
+        copied: "Copied!",
+        copy: "Copy",
+        mode: "Mode",
+        summaryMode: "Summary",
+        quizMode: "Quiz",
+        explainMode: "Explain",
+        chatMode: "Chat",
+        summaryPlaceholder: "Paste content to summarize...",
+        quizPlaceholder: "Paste content to generate a quiz...",
+        explainPlaceholder: "Paste a topic you want explained...",
+        chatPlaceholder: "Ask StudyGenie anything...",
+        send: "Send",
+        renamePrompt: "Rename chat",
+        emptyInput: "Please type a message first.",
+        genericError: "Something went wrong. Please try again.",
+        openSidebar: "Open sidebar",
+        closeSidebar: "Close sidebar",
+        thinking: "StudyGenie is thinking...",
+        clearConversation: "Clear conversation",
+      };
 
   const activeChat = useMemo(
     () => chats.find((chat) => chat.id === activeChatId) || chats[0],
@@ -577,7 +641,7 @@ export default function DashboardPage() {
   const renameChat = (chatId) => {
     const target = chats.find((chat) => chat.id === chatId);
     if (!target) return;
-    const nextTitle = window.prompt("Rename chat", target.title);
+    const nextTitle = window.prompt(t.renamePrompt, target.title);
     if (!nextTitle?.trim()) return;
     setChats((prev) =>
       prev.map((chat) => (chat.id === chatId ? { ...chat, title: nextTitle.trim() } : chat))
@@ -632,7 +696,7 @@ export default function DashboardPage() {
 
   const sendMessage = async () => {
     if (!input.trim()) {
-      setError("Please type a message first.");
+      setError(t.emptyInput);
       return;
     }
 
@@ -700,18 +764,18 @@ export default function DashboardPage() {
 
       await new Promise((resolve) => setTimeout(resolve, 300));
     } catch (err) {
-      setError("Something went wrong. Please try again.");
+      setError(t.genericError);
     } finally {
       setLoadingAction(false);
     }
   };
 
   return (
-    <div className="flex h-screen overflow-x-hidden bg-slate-100">
+    <div dir={dir} className="flex h-screen overflow-x-hidden bg-slate-100">
       <div className={`fixed inset-0 z-30 lg:hidden ${sidebarOpen ? "" : "pointer-events-none"}`}>
         <button
           type="button"
-          aria-label="Close sidebar"
+          aria-label={t.closeSidebar}
           onClick={() => setSidebarOpen(false)}
           className={`absolute inset-0 bg-black/40 transition-opacity duration-300 ${
             sidebarOpen ? "opacity-100" : "opacity-0"
@@ -729,6 +793,7 @@ export default function DashboardPage() {
           sidebarOpen={sidebarOpen}
           setSidebarOpen={setSidebarOpen}
           loading={loadingAction}
+          t={t}
         />
       </div>
 
@@ -745,6 +810,7 @@ export default function DashboardPage() {
           sidebarOpen
           setSidebarOpen={setSidebarOpen}
           loading={loadingAction}
+          t={t}
         />
       </div>
 
@@ -753,7 +819,7 @@ export default function DashboardPage() {
           <button
             type="button"
             onClick={() => setSidebarOpen(true)}
-            aria-label="Open sidebar"
+            aria-label={t.openSidebar}
             className="inline-flex items-center rounded-lg border border-violet-200 bg-white px-3 py-2 text-sm font-medium text-violet-700 shadow-sm"
           >
             ☰
@@ -762,7 +828,7 @@ export default function DashboardPage() {
         <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4 pb-36 md:px-6 md:py-5 lg:px-8 lg:py-6">
           <div className="flex items-center justify-between">
             {loadingAction ? (
-              <p className="text-sm font-medium text-violet-700">StudyGenie is thinking...</p>
+              <p className="text-sm font-medium text-violet-700">{t.thinking}</p>
             ) : (
               <span />
             )}
@@ -772,7 +838,7 @@ export default function DashboardPage() {
               disabled={loadingAction || !activeChat}
               className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 transition-all hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-violet-300 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Clear conversation
+              {t.clearConversation}
             </button>
           </div>
           {error && (
@@ -803,7 +869,7 @@ export default function DashboardPage() {
             <ChatView
               messages={activeChat?.chatMessages || []}
               loading={loadingAction}
-              renderBubble={(message) => <ChatBubble key={message.id} message={message} />}
+              renderBubble={(message) => <ChatBubble key={message.id} message={message} t={t} />}
             />
           )}
           <div ref={messagesEndRef} />
@@ -815,6 +881,8 @@ export default function DashboardPage() {
           loading={loadingAction}
           onSend={sendMessage}
           onInputChange={{ text: setInput, mode: setMode }}
+          t={t}
+          isArabic={isArabic}
         />
       </main>
     </div>

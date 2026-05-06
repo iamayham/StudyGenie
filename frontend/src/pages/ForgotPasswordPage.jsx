@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { resetPasswordWithOtp, sendForgotPasswordOtp } from "../api/auth";
+import { useAppLanguage } from "../i18n/language";
 
 export default function ForgotPasswordPage() {
+  const { isArabic, dir } = useAppLanguage();
   const [email, setEmail] = useState("");
   const [step, setStep] = useState("requestOtp");
   const [otp, setOtp] = useState("");
@@ -10,6 +12,45 @@ export default function ForgotPasswordPage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const t = isArabic
+    ? {
+        sendOtpFailed: "فشل إرسال رمز OTP. حاول مرة أخرى.",
+        serverFailed: "تعذر الاتصال بالخادم. حاول مرة أخرى.",
+        resetFailed: "فشل إعادة تعيين كلمة المرور. حاول مرة أخرى.",
+        title: "هل نسيت كلمة المرور؟",
+        subtitle: "أدخل بريدك الإلكتروني وسنرسل لك رمز OTP لمرة واحدة.",
+        otpSentPrefix: "إذا كان هناك حساب مرتبط بـ",
+        otpSentSuffix: "فقد تم إرسال رمز OTP.",
+        otpPlaceholder: "أدخل رمز OTP المكوّن من 6 أرقام",
+        passwordPlaceholder: "أدخل كلمة المرور الجديدة",
+        resetting: "جارٍ إعادة التعيين...",
+        verifyAndReset: "تحقق من OTP وأعد تعيين كلمة المرور",
+        useDifferentEmail: "استخدم بريدًا إلكترونيًا آخر",
+        emailPlaceholder: "أدخل بريدك الإلكتروني",
+        sendingOtp: "جارٍ إرسال OTP...",
+        sendOtp: "إرسال OTP",
+        rememberPassword: "تتذكر كلمة المرور؟",
+        backToLogin: "العودة لتسجيل الدخول",
+      }
+    : {
+        sendOtpFailed: "Failed to send OTP. Please try again.",
+        serverFailed: "Cannot reach server. Please try again.",
+        resetFailed: "Failed to reset password. Please try again.",
+        title: "Forgot password?",
+        subtitle: "Enter your email and we will send a one-time OTP code.",
+        otpSentPrefix: "If an account exists for",
+        otpSentSuffix: "an OTP code has been sent.",
+        otpPlaceholder: "Enter 6-digit OTP",
+        passwordPlaceholder: "Enter new password",
+        resetting: "Resetting...",
+        verifyAndReset: "Verify OTP & Reset Password",
+        useDifferentEmail: "Use different email",
+        emailPlaceholder: "Enter your email",
+        sendingOtp: "Sending OTP...",
+        sendOtp: "Send OTP",
+        rememberPassword: "Remember your password?",
+        backToLogin: "Back to login",
+      };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -23,9 +64,7 @@ export default function ForgotPasswordPage() {
       setStep("verifyOtp");
     } catch (err) {
       const serverMessage = err?.response?.data?.message;
-      const fallbackMessage = err?.response
-        ? "Failed to send OTP. Please try again."
-        : "Cannot reach server. Please try again.";
+      const fallbackMessage = err?.response ? t.sendOtpFailed : t.serverFailed;
       setError(serverMessage || fallbackMessage);
     } finally {
       setLoading(false);
@@ -47,24 +86,22 @@ export default function ForgotPasswordPage() {
       setMessage(data.message);
       setStep("done");
     } catch (err) {
-      setError(err?.response?.data?.message || "Failed to reset password. Please try again.");
+      setError(err?.response?.data?.message || t.resetFailed);
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-100 px-4 py-8">
+    <div dir={dir} className="flex min-h-screen items-center justify-center bg-slate-100 px-4 py-8">
       <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-lg md:p-8">
         <img
           src="/branding/logo.png"
           alt="StudyGenie logo"
           className="mx-auto mb-5 w-full max-w-xs object-contain"
         />
-        <h1 className="mb-1 text-center text-2xl font-bold text-slate-900">Forgot password?</h1>
-        <p className="mb-6 text-center text-sm text-slate-600">
-          Enter your email and we will send a one-time OTP code.
-        </p>
+        <h1 className="mb-1 text-center text-2xl font-bold text-slate-900">{t.title}</h1>
+        <p className="mb-6 text-center text-sm text-slate-600">{t.subtitle}</p>
 
         {step === "done" ? (
           <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-700">
@@ -73,8 +110,7 @@ export default function ForgotPasswordPage() {
         ) : step === "verifyOtp" ? (
           <form onSubmit={handleResetPassword} className="space-y-4">
             <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-700">
-              If an account exists for <span className="font-semibold">{email}</span>, an OTP code
-              has been sent.
+              {t.otpSentPrefix} <span className="font-semibold">{email}</span>, {t.otpSentSuffix}
             </div>
             <input
               type="text"
@@ -82,7 +118,7 @@ export default function ForgotPasswordPage() {
               maxLength={6}
               value={otp}
               onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
-              placeholder="Enter 6-digit OTP"
+              placeholder={t.otpPlaceholder}
               className="w-full rounded-lg border border-slate-300 p-3"
             />
             <input
@@ -91,7 +127,7 @@ export default function ForgotPasswordPage() {
               minLength={6}
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              placeholder="Enter new password"
+              placeholder={t.passwordPlaceholder}
               className="w-full rounded-lg border border-slate-300 p-3"
             />
             <button
@@ -99,14 +135,14 @@ export default function ForgotPasswordPage() {
               disabled={loading}
               className="w-full rounded-lg bg-indigo-600 p-3 font-medium text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {loading ? "Resetting..." : "Verify OTP & Reset Password"}
+              {loading ? t.resetting : t.verifyAndReset}
             </button>
             <button
               type="button"
               onClick={() => setStep("requestOtp")}
               className="w-full rounded-lg border border-slate-300 p-3 text-sm font-medium text-slate-700 hover:bg-slate-50"
             >
-              Use different email
+              {t.useDifferentEmail}
             </button>
           </form>
         ) : (
@@ -116,7 +152,7 @@ export default function ForgotPasswordPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="Enter your email"
+              placeholder={t.emailPlaceholder}
               className="w-full rounded-lg border border-slate-300 p-3"
             />
             <button
@@ -124,7 +160,7 @@ export default function ForgotPasswordPage() {
               disabled={loading}
               className="w-full rounded-lg bg-indigo-600 p-3 font-medium text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {loading ? "Sending OTP..." : "Send OTP"}
+              {loading ? t.sendingOtp : t.sendOtp}
             </button>
           </form>
         )}
@@ -132,9 +168,9 @@ export default function ForgotPasswordPage() {
         {error && <p className="mt-3 rounded bg-red-100 p-2 text-sm text-red-700">{error}</p>}
 
         <p className="mt-5 text-center text-sm text-slate-600">
-          Remember your password?{" "}
+          {t.rememberPassword}{" "}
           <Link className="font-medium text-indigo-700" to="/login">
-            Back to login
+            {t.backToLogin}
           </Link>
         </p>
       </div>

@@ -5,6 +5,7 @@ import DashboardPage from "./pages/DashboardPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import LandingPage from "./pages/LandingPage";
 import InstallPrompt from "./components/InstallPrompt";
+import LanguageSwitcher from "./components/LanguageSwitcher";
 
 const PrivateRoute = ({ children }) => {
   const token = localStorage.getItem("token");
@@ -29,6 +30,7 @@ export default function App() {
         />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      <LanguageSwitcher />
       <InstallPrompt />
     </>
   );
