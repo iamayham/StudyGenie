@@ -139,6 +139,8 @@ Root `package.json` already includes:
 - `npm run build`: installs backend/frontend deps and builds frontend
 - `npm start`: starts `backend/server.js`
 
+The repo root `railway.json` sets **build command**, **start command**, and **`/api/health`** as the health-check path so deployments do not loop on the wrong URL or skip the Vite build.
+
 Recommended Railway variables:
 
 - `MONGO_URI`
