@@ -437,7 +437,9 @@ function ChatComposer({ mode, input, onInputChange, onSend, loading, t, isArabic
             type="button"
             onClick={onSend}
             disabled={loading}
-            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold text-white transition-all hover:scale-105 hover:bg-violet-700 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-violet-300 disabled:cursor-not-allowed disabled:opacity-50"
+            className={`absolute top-1/2 -translate-y-1/2 rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold text-white transition-all hover:scale-105 hover:bg-violet-700 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-violet-300 disabled:cursor-not-allowed disabled:opacity-50 ${
+              isArabic ? "left-2" : "right-2"
+            }`}
           >
             {t.send}
           </button>

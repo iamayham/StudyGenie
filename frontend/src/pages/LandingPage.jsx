@@ -103,7 +103,7 @@ export default function LandingPage() {
 
   return (
     <div dir={dir} className="min-h-screen overflow-x-hidden bg-gradient-to-b from-violet-50 via-white to-slate-50">
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-4 md:px-8 md:py-5">
+      <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-3 px-4 py-4 md:flex-nowrap md:justify-between md:px-8 md:py-5">
         <div className="flex items-center gap-2.5 md:gap-3">
           <img
             src="/branding/icon-app.png"
@@ -112,12 +112,12 @@ export default function LandingPage() {
           />
           <span className="text-xl font-bold text-slate-900 md:text-2xl">StudyGenie</span>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="ml-auto flex w-full items-center justify-end gap-1 sm:w-auto sm:gap-2">
           <div className="inline-flex items-center rounded-lg border border-slate-200 bg-white p-1 shadow-sm">
             <button
               type="button"
               onClick={() => setLanguage("en")}
-              className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-colors md:px-3 ${
+              className={`rounded-md px-2 py-1 text-xs font-semibold transition-colors md:px-3 ${
                 !isArabic
                   ? "bg-violet-600 text-white"
                   : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
@@ -128,7 +128,7 @@ export default function LandingPage() {
             <button
               type="button"
               onClick={() => setLanguage("ar")}
-              className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-colors md:px-3 ${
+              className={`rounded-md px-2 py-1 text-xs font-semibold transition-colors md:px-3 ${
                 isArabic
                   ? "bg-violet-600 text-white"
                   : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
@@ -140,7 +140,7 @@ export default function LandingPage() {
           <Link
             to="/login"
             aria-label="Go to login page"
-            className="rounded-lg border border-violet-200 px-3 py-2 text-sm font-medium text-violet-700 transition-all hover:scale-[1.02] hover:bg-violet-50 hover:shadow-sm active:scale-95 md:px-4"
+            className="rounded-lg border border-violet-200 px-2.5 py-2 text-xs font-medium text-violet-700 transition-all hover:scale-[1.02] hover:bg-violet-50 hover:shadow-sm active:scale-95 sm:px-3 sm:text-sm md:px-4"
           >
             {t.login}
           </Link>
@@ -149,7 +149,7 @@ export default function LandingPage() {
             role="button"
             aria-label="Start studying for free"
             onClick={handleStartFree}
-            className="rounded-lg bg-violet-600 px-3 py-2 text-sm font-medium text-white transition-all hover:scale-[1.02] hover:bg-violet-700 hover:shadow-sm active:scale-95 md:px-4"
+            className="rounded-lg bg-violet-600 px-2.5 py-2 text-xs font-medium text-white transition-all hover:scale-[1.02] hover:bg-violet-700 hover:shadow-sm active:scale-95 sm:px-3 sm:text-sm md:px-4"
           >
             {t.getStarted}
           </button>
