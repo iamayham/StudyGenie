@@ -46,7 +46,7 @@ const parseSender = (fallbackFrom = "") => {
 };
 
 const sendViaBrevoApi = ({ to, message, from }) => {
-  const apiKey = process.env.BREVO_API_KEY;
+  const apiKey = process.env.BREVO_API_KEY?.trim();
   if (!apiKey) return Promise.resolve(false);
 
   const sender = parseSender(from);
@@ -110,7 +110,7 @@ const sendOtpEmail = async ({ to, otp }) => {
   }
 
   const message = buildOtpMessage(otp);
-  if (!process.env.BREVO_API_KEY) {
+  if (!process.env.BREVO_API_KEY?.trim()) {
     throw new Error("Brevo is not configured. Set BREVO_API_KEY in backend/.env.");
   }
   await sendViaBrevoApi({ to, message, from });

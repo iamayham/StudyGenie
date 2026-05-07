@@ -1,5 +1,5 @@
-const STATIC_CACHE = "studygenie-static-v1";
-const RUNTIME_CACHE = "studygenie-runtime-v1";
+const STATIC_CACHE = "studygenie-static-v2";
+const RUNTIME_CACHE = "studygenie-runtime-v2";
 
 const STATIC_ASSETS = [
   "/",

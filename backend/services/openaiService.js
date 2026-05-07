@@ -2,13 +2,13 @@ const OpenAI = require("openai");
 
 let client;
 const getClient = () => {
-  if (!process.env.OPENAI_API_KEY) {
+  if (!process.env.OPENAI_API_KEY?.trim()) {
     throw new Error("OPENAI_API_KEY is missing. Add it to backend/.env and restart the server.");
   }
 
   if (!client) {
     client = new OpenAI({
-      apiKey: process.env.OPENAI_API_KEY,
+      apiKey: process.env.OPENAI_API_KEY.trim(),
     });
   }
 
@@ -16,7 +16,7 @@ const getClient = () => {
 };
 
 const buildCompletion = async (systemPrompt, userPrompt) => {
-  const model = process.env.OPENAI_MODEL || "gpt-4o-mini";
+  const model = process.env.OPENAI_MODEL?.trim() || "gpt-4o-mini";
   try {
     const response = await getClient().chat.completions.create({
       model,

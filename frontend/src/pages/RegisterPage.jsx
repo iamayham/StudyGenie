@@ -47,8 +47,8 @@ export default function RegisterPage() {
   };
 
   return (
-    <div dir={dir} className="flex min-h-screen items-center justify-center bg-slate-100 px-4 py-8">
-      <div className="w-full max-w-xl rounded-2xl border border-slate-200 bg-white p-6 shadow-lg md:p-8">
+    <div dir={dir} className="flex min-h-[100dvh] items-center justify-center overflow-x-hidden bg-slate-100 px-4 py-6">
+      <div className="w-full max-w-xl rounded-3xl border border-slate-200 bg-white p-5 shadow-lg md:p-8">
         <img
           src="/branding/logo.png"
           alt="StudyGenie logo"

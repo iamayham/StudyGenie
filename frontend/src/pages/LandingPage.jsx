@@ -102,7 +102,7 @@ export default function LandingPage() {
   };
 
   return (
-    <div dir={dir} className="min-h-screen overflow-x-hidden bg-gradient-to-b from-violet-50 via-white to-slate-50">
+    <div dir={dir} className="min-h-[100dvh] overflow-x-hidden bg-gradient-to-b from-violet-50 via-white to-slate-50">
       <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-3 px-4 py-4 md:flex-nowrap md:justify-between md:px-8 md:py-5">
         <div className="flex items-center gap-2.5 md:gap-3">
           <img

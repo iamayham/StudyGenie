@@ -40,7 +40,7 @@ export default function AuthForm({ type, onSubmit, loading }) {
     <form onSubmit={handleSubmit} className="space-y-4">
       {isRegister && (
         <input
-          className="w-full rounded-lg border border-slate-300 p-3"
+          className="w-full rounded-xl border border-slate-300 bg-slate-50 p-3.5 text-base focus:border-violet-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-violet-100"
           type="text"
           name="name"
           placeholder={t.fullName}
@@ -50,7 +50,7 @@ export default function AuthForm({ type, onSubmit, loading }) {
         />
       )}
       <input
-        className="w-full rounded-lg border border-slate-300 p-3"
+        className="w-full rounded-xl border border-slate-300 bg-slate-50 p-3.5 text-base focus:border-violet-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-violet-100"
         type="email"
         name="email"
         placeholder={t.email}
@@ -59,7 +59,7 @@ export default function AuthForm({ type, onSubmit, loading }) {
         required
       />
       <input
-        className="w-full rounded-lg border border-slate-300 p-3"
+        className="w-full rounded-xl border border-slate-300 bg-slate-50 p-3.5 text-base focus:border-violet-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-violet-100"
         type="password"
         name="password"
         placeholder={t.password}
@@ -69,7 +69,7 @@ export default function AuthForm({ type, onSubmit, loading }) {
         minLength={6}
       />
       <button
-        className="w-full rounded-lg bg-indigo-600 p-3 font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+        className="w-full rounded-xl bg-indigo-600 p-3.5 text-base font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-50"
         type="submit"
         disabled={loading}
       >

@@ -193,7 +193,7 @@ function Sidebar({
 
   return (
     <aside
-      className={`absolute left-0 top-0 z-30 flex h-full w-[80%] max-w-sm flex-col border-r border-violet-100 bg-white p-4 transition-transform duration-300 ease-out lg:static lg:z-auto lg:h-auto lg:w-80 lg:max-w-none lg:translate-x-0 ${
+      className={`absolute left-0 top-0 z-30 flex h-full w-[85%] max-w-sm flex-col border-r border-violet-100 bg-white p-4 transition-transform duration-300 ease-out lg:static lg:z-auto lg:h-auto lg:w-80 lg:max-w-none lg:translate-x-0 ${
         sidebarOpen ? "translate-x-0" : "-translate-x-full"
       }`}
     >
@@ -351,7 +351,7 @@ function ChatBubble({ message, t }) {
           </div>
         )}
         <div
-          className={`max-w-2xl rounded-2xl px-4 py-3 text-sm leading-relaxed shadow-sm ${
+          className={`max-w-[85vw] break-words rounded-2xl px-4 py-3 text-sm leading-relaxed shadow-sm md:max-w-2xl ${
             isUser ? "bg-violet-600 text-white" : "bg-slate-100 text-slate-800"
           }`}
         >
@@ -380,7 +380,7 @@ function ModeSelector({ mode, onChange, loading, t }) {
   ];
 
   return (
-    <div className="mb-2 flex items-center gap-2">
+    <div className="mb-2 hidden items-center gap-2 md:flex">
       <span className="text-xs font-medium uppercase tracking-wide text-slate-500">{t.mode}</span>
       <div className="inline-flex flex-wrap rounded-full border border-violet-200 bg-white p-1">
         {localizedModes.map((item) => (
@@ -403,9 +403,45 @@ function ModeSelector({ mode, onChange, loading, t }) {
   );
 }
 
+function MobileBottomNav({ mode, onChange, loading, t, hidden }) {
+  const localizedModes = [
+    { key: "summary", label: t.summaryMode, icon: "S" },
+    { key: "quiz", label: t.quizMode, icon: "Q" },
+    { key: "explain", label: t.explainMode, icon: "E" },
+    { key: "chat", label: t.chatMode, icon: "C" },
+  ];
+
+  return (
+    <nav
+      className={`fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(6px+env(safe-area-inset-bottom))] pt-1 transition-transform duration-200 md:hidden ${
+        hidden ? "pointer-events-none translate-y-full" : "translate-y-0"
+      }`}
+    >
+      <div className="mx-auto grid max-w-xl grid-cols-4 gap-1.5 rounded-2xl border border-violet-100 bg-white/95 p-1.5 shadow-[0_-6px_20px_rgba(15,23,42,0.08)] backdrop-blur">
+        {localizedModes.map((item) => (
+          <button
+            key={item.key}
+            type="button"
+            disabled={loading}
+            onClick={() => onChange(item.key)}
+            className={`flex min-h-12 flex-col items-center justify-center rounded-xl px-1 text-[11px] font-semibold transition ${
+              mode === item.key
+                ? "bg-violet-600 text-white shadow-sm"
+                : "bg-transparent text-slate-600 active:bg-slate-100"
+            }`}
+          >
+            <span className="mb-0.5 text-[10px]">{item.icon}</span>
+            <span className="truncate">{item.label}</span>
+          </button>
+        ))}
+      </div>
+    </nav>
+  );
+}
+
 function ChatComposer({ mode, input, onInputChange, onSend, loading, t, isArabic }) {
   return (
-    <div className="border-t border-violet-100 bg-white p-4 md:px-8">
+    <div className="mb-[72px] border-t border-violet-100 bg-white p-3 pb-4 md:mb-0 md:p-4 md:px-8">
       <div className="mx-auto max-w-4xl">
         <ModeSelector mode={mode} onChange={onInputChange.mode} loading={loading} t={t} />
         <div className="relative">
@@ -772,8 +808,21 @@ export default function DashboardPage() {
     }
   };
 
+  if (!isStorageReady) {
+    return (
+      <div dir={dir} className="flex min-h-[100dvh] items-center justify-center bg-slate-100 px-4">
+        <div className="w-full max-w-2xl space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="h-6 w-32 animate-pulse rounded bg-slate-200" />
+          <div className="h-20 w-full animate-pulse rounded-xl bg-slate-200" />
+          <div className="h-20 w-full animate-pulse rounded-xl bg-slate-200" />
+          <div className="h-14 w-full animate-pulse rounded-xl bg-slate-200" />
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div dir={dir} className="flex h-screen overflow-x-hidden bg-slate-100">
+    <div dir={dir} className="flex min-h-[100dvh] overflow-x-hidden bg-slate-100">
       <div className={`fixed inset-0 z-30 lg:hidden ${sidebarOpen ? "" : "pointer-events-none"}`}>
         <button
           type="button"
@@ -827,7 +876,7 @@ export default function DashboardPage() {
             ☰
           </button>
         </div>
-        <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4 pb-36 md:px-6 md:py-5 lg:px-8 lg:py-6">
+        <div className="mobile-safe-bottom flex-1 space-y-4 overflow-y-auto px-3 py-3 md:px-6 md:py-5 lg:px-8 lg:py-6">
           <div className="flex items-center justify-between">
             {loadingAction ? (
               <p className="text-sm font-medium text-violet-700">{t.thinking}</p>
@@ -885,6 +934,13 @@ export default function DashboardPage() {
           onInputChange={{ text: setInput, mode: setMode }}
           t={t}
           isArabic={isArabic}
+        />
+        <MobileBottomNav
+          mode={mode}
+          onChange={setMode}
+          loading={loadingAction}
+          t={t}
+          hidden={sidebarOpen}
         />
       </main>
     </div>

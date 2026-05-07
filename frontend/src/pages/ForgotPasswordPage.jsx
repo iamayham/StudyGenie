@@ -93,8 +93,8 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div dir={dir} className="flex min-h-screen items-center justify-center bg-slate-100 px-4 py-8">
-      <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-lg md:p-8">
+    <div dir={dir} className="flex min-h-[100dvh] items-center justify-center overflow-x-hidden bg-slate-100 px-4 py-6">
+      <div className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-5 shadow-lg md:p-8">
         <img
           src="/branding/logo.png"
           alt="StudyGenie logo"
@@ -119,7 +119,7 @@ export default function ForgotPasswordPage() {
               value={otp}
               onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
               placeholder={t.otpPlaceholder}
-              className="w-full rounded-lg border border-slate-300 p-3"
+              className="w-full rounded-xl border border-slate-300 bg-slate-50 p-3.5 text-base focus:border-violet-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-violet-100"
             />
             <input
               type="password"
@@ -128,19 +128,19 @@ export default function ForgotPasswordPage() {
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder={t.passwordPlaceholder}
-              className="w-full rounded-lg border border-slate-300 p-3"
+              className="w-full rounded-xl border border-slate-300 bg-slate-50 p-3.5 text-base focus:border-violet-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-violet-100"
             />
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-lg bg-indigo-600 p-3 font-medium text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+              className="w-full rounded-xl bg-indigo-600 p-3.5 text-base font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? t.resetting : t.verifyAndReset}
             </button>
             <button
               type="button"
               onClick={() => setStep("requestOtp")}
-              className="w-full rounded-lg border border-slate-300 p-3 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className="w-full rounded-xl border border-slate-300 p-3.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
             >
               {t.useDifferentEmail}
             </button>
@@ -153,12 +153,12 @@ export default function ForgotPasswordPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder={t.emailPlaceholder}
-              className="w-full rounded-lg border border-slate-300 p-3"
+              className="w-full rounded-xl border border-slate-300 bg-slate-50 p-3.5 text-base focus:border-violet-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-violet-100"
             />
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-lg bg-indigo-600 p-3 font-medium text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+              className="w-full rounded-xl bg-indigo-600 p-3.5 text-base font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? t.sendingOtp : t.sendOtp}
             </button>
