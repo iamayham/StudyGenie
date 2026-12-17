@@ -38,7 +38,7 @@ function parseBlocks(text) {
 
   const flushParagraph = () => {
     if (paragraph.length) {
-      blocks.push({ type: "paragraph", text: paragraph.join(" ") });
+      blocks.push({ type: "paragraph", text: paragraph.join("\n") });
       paragraph = [];
     }
   };
@@ -165,7 +165,7 @@ export default function FormattedText({ text, className = "", tone = "default" }
           return <hr key={key} className="border-slate-200" />;
         }
         return (
-          <p key={key} dir="auto">
+          <p key={key} dir="auto" className="whitespace-pre-line">
             {renderInline(block.text, key)}
           </p>
         );

@@ -198,7 +198,7 @@ const explainSimply = (content) =>
     messages: [
       {
         role: "system",
-        content: `${BASE_PERSONA} Explain the concept in very simple terms, as if to a beginner, using short examples or analogies when useful. Use short paragraphs and plain text bullets, without markdown headings or bold markers. ${LANGUAGE_RULE}`,
+        content: `${BASE_PERSONA} Explain the concept in very simple terms, as if to a beginner, using short examples or analogies when useful. Use short paragraphs. Format the answer with light Markdown: a few "## " section headings when the answer has several parts, "- " bullet lists or "1. " numbered steps, **bold** for key terms, and fenced code blocks (\`\`\`language) for any code or SQL. Do not use tables or HTML. ${LANGUAGE_RULE}`,
       },
       { role: "user", content: `Explain this in simple language:\n\n${content}` },
     ],
@@ -207,7 +207,7 @@ const explainSimply = (content) =>
 // history: [{ role: "user" | "assistant", content }], oldest first, already validated.
 const chatWithHistory = ({ message, history = [], context = "" }) => {
   const system = [
-    `${BASE_PERSONA} Talk naturally like a helpful tutor: answer greetings and small talk briefly and warmly, and answer study questions clearly with simple explanations and examples when helpful. Use the earlier messages in this conversation as context so follow-up questions make sense. Do not invent facts; say so when you are unsure. Avoid markdown headings and bold markers.`,
+    `${BASE_PERSONA} Talk naturally like a helpful tutor: answer greetings and small talk briefly and warmly, and answer study questions clearly with simple explanations and examples when helpful. Use the earlier messages in this conversation as context so follow-up questions make sense. Do not invent facts; say so when you are unsure. Keep short replies as plain sentences; for longer answers use light Markdown: "- " bullet lists, **bold** for key terms, and fenced code blocks (\`\`\`language) for any code. Do not use tables or HTML.`,
     LANGUAGE_RULE,
   ];
   if (context) {
