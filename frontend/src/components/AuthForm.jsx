@@ -69,7 +69,7 @@ export default function AuthForm({ type, onSubmit, loading }) {
         minLength={6}
       />
       <button
-        className="w-full rounded-xl bg-indigo-600 p-3.5 text-base font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-50"
+        className="w-full rounded-xl bg-violet-600 p-3.5 text-base font-semibold text-white shadow-sm shadow-violet-200 transition hover:bg-violet-700 focus:outline-none focus:ring-4 focus:ring-violet-100 disabled:opacity-50"
         type="submit"
         disabled={loading}
       >

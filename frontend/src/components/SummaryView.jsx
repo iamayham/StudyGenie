@@ -80,7 +80,7 @@ export default function SummaryView({ summary, loading }) {
 
   if (loading) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-md">
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-6">
         <div className="animate-pulse space-y-3">
           <div className="h-5 w-1/3 rounded bg-slate-200" />
           <div className="h-4 w-full rounded bg-slate-200" />
@@ -93,7 +93,7 @@ export default function SummaryView({ summary, loading }) {
 
   if (!summary) {
     return (
-      <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-500">
+      <div className="rounded-2xl border border-dashed border-slate-300 bg-white/70 p-10 text-center text-slate-500">
         <div className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-violet-100 text-violet-600">
           ✨
         </div>
@@ -103,9 +103,9 @@ export default function SummaryView({ summary, loading }) {
   }
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-md">
+    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-6">
       <h2 className="mb-4 text-lg font-semibold text-slate-900">{t.title}</h2>
-      <div className="space-y-3">{renderSummary(summary)}</div>
+      <div className="space-y-3" dir="auto">{renderSummary(summary)}</div>
     </div>
   );
 }

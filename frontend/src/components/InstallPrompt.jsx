@@ -54,7 +54,7 @@ export default function InstallPrompt() {
   return (
     <div
       dir={dir}
-      className="fixed bottom-[calc(84px+env(safe-area-inset-bottom))] left-4 right-4 z-50 md:bottom-4 md:left-auto md:right-6 md:w-auto"
+      className="fixed inset-x-3 top-[calc(10px+env(safe-area-inset-top))] z-50 md:inset-x-auto md:end-6 md:top-4 md:w-auto"
     >
       <div className="flex items-center justify-between gap-3 rounded-xl border border-violet-200 bg-white px-4 py-3 shadow-lg">
         <p className="text-sm font-medium text-slate-700">{t.message}</p>

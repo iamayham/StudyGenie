@@ -41,7 +41,7 @@ export default function QuizView({ questions, loading }) {
     return (
       <div className="space-y-4">
         {[1, 2].map((item) => (
-          <div key={item} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-md">
+          <div key={item} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-6">
             <div className="animate-pulse space-y-3">
               <div className="h-5 w-2/3 rounded bg-slate-200" />
               <div className="h-10 w-full rounded bg-slate-200" />
@@ -56,7 +56,7 @@ export default function QuizView({ questions, loading }) {
 
   if (!questions.length) {
     return (
-      <div dir={dir} className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-500">
+      <div dir={dir} className="rounded-2xl border border-dashed border-slate-300 bg-white/70 p-10 text-center text-slate-500">
         <div className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-violet-100 text-violet-600">
           ✨
         </div>
@@ -102,7 +102,7 @@ export default function QuizView({ questions, loading }) {
 
   return (
     <div dir={dir} className="space-y-4">
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-md">
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-6">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-semibold text-slate-900">{t.title}</h2>
           <div className="flex items-center gap-2">
@@ -122,7 +122,7 @@ export default function QuizView({ questions, loading }) {
           />
         </div>
 
-        <p className="mb-4 text-base font-semibold text-slate-900">{currentQuestion.question}</p>
+        <p className="mb-4 text-base font-semibold text-slate-900" dir="auto">{currentQuestion.question}</p>
 
         <div className="space-y-2">
           {normalizedOptions.map((option, optionIndex) => {
@@ -137,7 +137,8 @@ export default function QuizView({ questions, loading }) {
                 type="button"
                 onClick={() => handleSelect(optionIndex)}
                 disabled={hasSelected}
-                className={`w-full rounded-xl border px-4 py-3 text-left text-sm transition ${
+                dir="auto"
+                className={`w-full rounded-xl border px-4 py-3 text-start text-sm transition ${
                   showCorrect
                     ? "border-emerald-300 bg-emerald-50 text-emerald-700"
                     : showWrong

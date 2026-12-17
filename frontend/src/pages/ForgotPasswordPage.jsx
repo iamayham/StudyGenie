@@ -93,8 +93,8 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div dir={dir} className="flex min-h-[100dvh] items-center justify-center overflow-x-hidden bg-slate-100 px-4 py-6">
-      <div className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-5 shadow-lg md:p-8">
+    <div dir={dir} className="flex min-h-[100dvh] items-center justify-center overflow-x-hidden bg-gradient-to-b from-violet-50 via-white to-slate-50 px-4 py-6">
+      <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-violet-100/60 md:p-8">
         <img
           src="/branding/logo.png"
           alt="StudyGenie logo"
@@ -133,7 +133,7 @@ export default function ForgotPasswordPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-xl bg-indigo-600 p-3.5 text-base font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+              className="w-full rounded-xl bg-violet-600 p-3.5 text-base font-semibold text-white transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? t.resetting : t.verifyAndReset}
             </button>
@@ -158,18 +158,18 @@ export default function ForgotPasswordPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-xl bg-indigo-600 p-3.5 text-base font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+              className="w-full rounded-xl bg-violet-600 p-3.5 text-base font-semibold text-white transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? t.sendingOtp : t.sendOtp}
             </button>
           </form>
         )}
 
-        {error && <p className="mt-3 rounded bg-red-100 p-2 text-sm text-red-700">{error}</p>}
+        {error && <p className="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
 
         <p className="mt-5 text-center text-sm text-slate-600">
           {t.rememberPassword}{" "}
-          <Link className="font-medium text-indigo-700" to="/login">
+          <Link className="font-medium text-violet-700" to="/login">
             {t.backToLogin}
           </Link>
         </p>
