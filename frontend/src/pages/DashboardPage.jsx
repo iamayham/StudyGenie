@@ -225,7 +225,10 @@ function Sidebar({
 
       <button
         type="button"
-        onClick={onCreateChat}
+        onClick={() => {
+          onCreateChat();
+          setSidebarOpen(false);
+        }}
         className="mb-5 inline-flex items-center justify-center gap-2 rounded-xl bg-violet-600 px-4 py-3 text-sm font-semibold text-white shadow-sm shadow-violet-200 transition-all duration-200 hover:bg-violet-700 hover:shadow-md focus:outline-none focus:ring-4 focus:ring-violet-100"
       >
         <PlusIcon />
