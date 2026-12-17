@@ -82,6 +82,13 @@ const sendViaBrevoApi = ({ to, message, from }) => {
         response.on("end", () => {
           const ok = response.statusCode >= 200 && response.statusCode < 300;
           if (ok) {
+            let messageId = "";
+            try {
+              messageId = JSON.parse(body || "{}").messageId || "";
+            } catch (_) {
+              messageId = "";
+            }
+            console.info(`[Email] Brevo accepted the OTP email (status ${response.statusCode}${messageId ? `, id ${messageId}` : ""}).`);
             resolve(true);
             return;
           }

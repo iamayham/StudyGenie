@@ -109,6 +109,7 @@ const forgotPassword = async (req, res, next) => {
     };
 
     if (!user) {
+      console.info("[Auth] Password reset requested: no account for this email, nothing sent.");
       return res.status(200).json(genericResponse);
     }
 
@@ -130,6 +131,7 @@ const forgotPassword = async (req, res, next) => {
     }
 
     await user.save();
+    console.info("[Auth] Password reset requested: OTP email accepted by the provider.");
     return res.status(200).json(genericResponse);
   } catch (error) {
     return next(error);
