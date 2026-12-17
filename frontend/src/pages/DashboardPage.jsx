@@ -49,9 +49,11 @@ const getUserStorageScope = () => {
   return localStorage.getItem("userName") || "guest";
 };
 
+const DEFAULT_CHAT_TITLE = "New Chat";
+
 const createNewChat = () => ({
   id: `chat-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-  title: "New Chat",
+  title: DEFAULT_CHAT_TITLE,
   chatMessages: [],
   summary: "",
   explanation: "",
@@ -762,6 +764,14 @@ export default function DashboardPage() {
     }));
   };
 
+  // Name a chat from its first prompt only while it still has the default name,
+  // so a later prompt or another mode never overwrites a name the user set.
+  const autoTitle = (chat, text) => {
+    const hasDefaultTitle = !chat.title || chat.title === DEFAULT_CHAT_TITLE;
+    const nextTitle = (text || "").trim().slice(0, 28);
+    return hasDefaultTitle && nextTitle ? nextTitle : chat.title;
+  };
+
   const updateChatMessages = (chatId, updater) => {
     setChats((prev) =>
       prev.map((chat) => {
@@ -771,7 +781,7 @@ export default function DashboardPage() {
         return {
           ...chat,
           chatMessages: updatedMessages,
-          title: firstUserMessage ? firstUserMessage.content.slice(0, 28) : chat.title,
+          title: autoTitle(chat, firstUserMessage?.content),
         };
       })
     );
@@ -831,7 +841,7 @@ export default function DashboardPage() {
         updateChatData(chatId, (chat) => ({
           ...chat,
           summary: responseText,
-          title: userText.slice(0, 28) || chat.title,
+          title: autoTitle(chat, userText),
         }));
       } else if (mode === "quiz") {
         const data = await getQuiz(userText);
@@ -840,7 +850,7 @@ export default function DashboardPage() {
           ...chat,
           quizRaw: responseText,
           quizQuestions: parseQuizQuestions(responseText),
-          title: userText.slice(0, 28) || chat.title,
+          title: autoTitle(chat, userText),
         }));
       } else if (mode === "explain") {
         const data = await getExplanation(userText);
@@ -848,7 +858,7 @@ export default function DashboardPage() {
         updateChatData(chatId, (chat) => ({
           ...chat,
           explanation: responseText,
-          title: userText.slice(0, 28) || chat.title,
+          title: autoTitle(chat, userText),
         }));
       } else {
         const history = (activeChat?.chatMessages || []).map((message) => ({
