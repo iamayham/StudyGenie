@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { chatWithContent, getExplanation, getQuiz, getSummary } from "../api/ai";
+import { chatWithAI, getExplanation, getQuiz, getSummary } from "../api/ai";
 import ChatView from "../components/ChatView";
 import ExplainView from "../components/ExplainView";
 import QuizView from "../components/QuizView";
@@ -544,6 +544,13 @@ export default function DashboardPage() {
         renamePrompt: "إعادة تسمية المحادثة",
         emptyInput: "يرجى كتابة رسالة أولًا.",
         genericError: "حدث خطأ ما. حاول مرة أخرى.",
+        aiUnavailableError: "خدمة الذكاء الاصطناعي غير متاحة الآن. حاول مرة أخرى بعد قليل.",
+        aiTimeoutError: "استغرق الذكاء الاصطناعي وقتًا طويلًا في الرد. حاول مرة أخرى.",
+        aiRateLimitError: "أرسلت طلبات كثيرة بسرعة. انتظر دقيقة ثم حاول مرة أخرى.",
+        aiDailyLimitError: "وصلت إلى حد الاستخدام اليومي. عد غدًا من فضلك.",
+        inputTooLongError: "النص طويل جدًا. اختصره ثم حاول مرة أخرى.",
+        sessionExpiredError: "انتهت جلستك. سجّل الدخول مرة أخرى.",
+        networkError: "تعذر الاتصال بالخادم. تحقق من اتصالك بالإنترنت.",
         openSidebar: "فتح الشريط الجانبي",
         closeSidebar: "إغلاق الشريط الجانبي",
         thinking: "StudyGenie يفكر الآن...",
@@ -573,6 +580,13 @@ export default function DashboardPage() {
         renamePrompt: "Rename chat",
         emptyInput: "Please type a message first.",
         genericError: "Something went wrong. Please try again.",
+        aiUnavailableError: "The AI service is unavailable right now. Please try again in a moment.",
+        aiTimeoutError: "The AI took too long to respond. Please try again.",
+        aiRateLimitError: "You are sending requests too quickly. Please wait a minute and try again.",
+        aiDailyLimitError: "You have reached today's usage limit. Please come back tomorrow.",
+        inputTooLongError: "Your text is too long. Please shorten it and try again.",
+        sessionExpiredError: "Your session has expired. Please log in again.",
+        networkError: "Could not reach the server. Please check your connection.",
         openSidebar: "Open sidebar",
         closeSidebar: "Close sidebar",
         thinking: "StudyGenie is thinking...",
@@ -732,6 +746,19 @@ export default function DashboardPage() {
     );
   };
 
+  const getErrorMessage = (err) => {
+    const status = err?.response?.status;
+    const code = err?.response?.data?.code;
+    if (!err?.response) return t.networkError;
+    if (status === 401) return t.sessionExpiredError;
+    if (code === "AI_DAILY_LIMIT") return t.aiDailyLimitError;
+    if (code === "AI_RATE_LIMIT" || status === 429) return t.aiRateLimitError;
+    if (code === "AI_TIMEOUT" || status === 504) return t.aiTimeoutError;
+    if (code === "INPUT_TOO_LONG" || status === 413) return t.inputTooLongError;
+    if (code?.startsWith?.("AI_") || status === 502 || status === 503) return t.aiUnavailableError;
+    return t.genericError;
+  };
+
   const sendMessage = async () => {
     if (!input.trim()) {
       setError(t.emptyInput);
@@ -784,10 +811,11 @@ export default function DashboardPage() {
           title: userText.slice(0, 28) || chat.title,
         }));
       } else {
-        const context = activeChat.chatMessages
-          .map((message) => message.content)
-          .join("\n\n");
-        const data = await chatWithContent(context || userText, userText);
+        const history = (activeChat?.chatMessages || []).map((message) => ({
+          role: message.role,
+          content: message.content,
+        }));
+        const data = await chatWithAI(userText, history);
         responseText = data.answer;
         updateChatMessages(chatId, (prevMessages) => [
           ...prevMessages,
@@ -802,7 +830,7 @@ export default function DashboardPage() {
 
       await new Promise((resolve) => setTimeout(resolve, 300));
     } catch (err) {
-      setError(t.genericError);
+      setError(getErrorMessage(err));
     } finally {
       setLoadingAction(false);
     }

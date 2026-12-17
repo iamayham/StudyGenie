@@ -17,15 +17,23 @@ const register = async (req, res, next) => {
       return res.status(400).json({ message: "Name, email, and password are required" });
     }
 
-    const existingUser = await User.findOne({ email: email.toLowerCase() });
+    if (typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      return res.status(400).json({ message: "Please enter a valid email address" });
+    }
+
+    if (typeof password !== "string" || password.length < 6) {
+      return res.status(400).json({ message: "Password must be at least 6 characters" });
+    }
+
+    const existingUser = await User.findOne({ email: email.trim().toLowerCase() });
     if (existingUser) {
       return res.status(409).json({ message: "Email already in use" });
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
     const user = await User.create({
-      name,
-      email: email.toLowerCase(),
+      name: String(name).trim(),
+      email: email.trim().toLowerCase(),
       password: hashedPassword,
     });
 
@@ -52,7 +60,11 @@ const login = async (req, res, next) => {
       return res.status(400).json({ message: "Email and password are required" });
     }
 
-    const user = await User.findOne({ email: email.toLowerCase() });
+    if (typeof email !== "string" || typeof password !== "string") {
+      return res.status(400).json({ message: "Email and password are required" });
+    }
+
+    const user = await User.findOne({ email: email.trim().toLowerCase() });
     if (!user) {
       return res.status(401).json({ message: "Invalid credentials" });
     }
@@ -84,6 +96,10 @@ const forgotPassword = async (req, res, next) => {
       return res.status(400).json({ message: "Email is required" });
     }
 
+    if (typeof email !== "string") {
+      return res.status(400).json({ message: "Email is required" });
+    }
+
     const normalizedEmail = email.toLowerCase().trim();
     const user = await User.findOne({ email: normalizedEmail });
 
@@ -96,7 +112,7 @@ const forgotPassword = async (req, res, next) => {
       return res.status(200).json(genericResponse);
     }
 
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    const otp = crypto.randomInt(100000, 1000000).toString();
     const otpHash = crypto.createHash("sha256").update(otp).digest("hex");
 
     user.passwordResetOtpHash = otpHash;
@@ -108,6 +124,8 @@ const forgotPassword = async (req, res, next) => {
       console.error("OTP email transport failure:", emailError.message);
       const transportError = new Error("Failed to send OTP email. Please try again.");
       transportError.statusCode = 502;
+      transportError.code = "EMAIL_SEND_FAILED";
+      transportError.expose = true;
       return next(transportError);
     }
 
@@ -122,6 +140,10 @@ const resetPasswordWithOtp = async (req, res, next) => {
   try {
     const { email, otp, newPassword } = req.body;
     if (!email || !otp || !newPassword) {
+      return res.status(400).json({ message: "Email, OTP, and new password are required" });
+    }
+
+    if (typeof email !== "string" || typeof newPassword !== "string") {
       return res.status(400).json({ message: "Email, OTP, and new password are required" });
     }
 
